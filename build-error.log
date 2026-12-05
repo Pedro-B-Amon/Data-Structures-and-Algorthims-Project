@@ -1,0 +1,23 @@
+Change Dir: '/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build'
+
+Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile -j1
+/usr/bin/cmake -S/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project -B/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build --check-build-system CMakeFiles/Makefile.cmake 0
+/usr/bin/cmake -E cmake_progress_start /home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build/CMakeFiles /home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build'
+/usr/bin/gmake  -f CMakeFiles/DSA_Proj_lib.dir/build.make CMakeFiles/DSA_Proj_lib.dir/depend
+gmake[2]: Entering directory '/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build'
+cd /home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build && /usr/bin/cmake -E cmake_depends "Unix Makefiles" /home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project /home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project /home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build /home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build /home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build/CMakeFiles/DSA_Proj_lib.dir/DependInfo.cmake "--color=" DSA_Proj_lib
+gmake[2]: Leaving directory '/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build'
+/usr/bin/gmake  -f CMakeFiles/DSA_Proj_lib.dir/build.make CMakeFiles/DSA_Proj_lib.dir/build
+gmake[2]: Entering directory '/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build'
+[ 25%] Building CXX object CMakeFiles/DSA_Proj_lib.dir/source/graph.cpp.o
+/usr/bin/c++  -I/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/include  -MD -MT CMakeFiles/DSA_Proj_lib.dir/source/graph.cpp.o -MF CMakeFiles/DSA_Proj_lib.dir/source/graph.cpp.o.d -o CMakeFiles/DSA_Proj_lib.dir/source/graph.cpp.o -c /home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/source/graph.cpp
+cc1plus: fatal error: /home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/source/graph.cpp: No such file or directory
+compilation terminated.
+gmake[2]: *** [CMakeFiles/DSA_Proj_lib.dir/build.make:79: CMakeFiles/DSA_Proj_lib.dir/source/graph.cpp.o] Error 1
+gmake[2]: Leaving directory '/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build'
+gmake[1]: *** [CMakeFiles/Makefile2:90: CMakeFiles/DSA_Proj_lib.dir/all] Error 2
+gmake[1]: Leaving directory '/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build'
+gmake: *** [Makefile:91: all] Error 2
+

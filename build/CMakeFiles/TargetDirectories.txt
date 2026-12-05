@@ -1,0 +1,4 @@
+/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build/CMakeFiles/DSA_Proj_lib.dir
+/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build/CMakeFiles/DSA_Proj.dir
+/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build/CMakeFiles/edit_cache.dir
+/home/pedro-amon/CPP-Year-3/3310/Data-Structures-and-Algorthims-Project/build/CMakeFiles/rebuild_cache.dir
