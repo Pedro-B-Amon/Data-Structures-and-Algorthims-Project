@@ -1,8 +1,7 @@
-#include <iostream>
 #include "graph.hpp"
+#include <iostream>
 
-
-int main(){
+int main() {
     // BASIC GRAPH TESTING TO ENSURE BASIC DATA STRUCURES WORK.
     // Create a graph object
     Graph graph;
@@ -31,5 +30,4 @@ int main(){
     // Display the remaining users in the graph
     std::cout << "Remaining users in the graph after deletion:" << std::endl;
     std::cout << user2 << std::endl;
-    
 }

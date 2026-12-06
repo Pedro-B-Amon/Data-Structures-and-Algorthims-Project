@@ -1,17 +1,14 @@
 #include "csv_loader.hpp"
 
+#include "rapidcsv.h"
 #include <sstream>
 #include <utility>
-#include "rapidcsv.h"
 
-std::vector<UserCsvRecord> load_users_csv(const std::string& csv_path) {
-    rapidcsv::Document doc(
-        csv_path,
-        rapidcsv::LabelParams(0, -1),
-        rapidcsv::SeparatorParams(','),
-        rapidcsv::ConverterParams(),
-        rapidcsv::LineReaderParams(true, '#', true)
-    );
+std::vector<UserCsvRecord> load_users_csv(const std::string &csv_path) {
+    rapidcsv::Document doc(csv_path, rapidcsv::LabelParams(0, -1),
+                           rapidcsv::SeparatorParams(','),
+                           rapidcsv::ConverterParams(),
+                           rapidcsv::LineReaderParams(true, '#', true));
 
     const size_t row_count = doc.GetRowCount();
     std::vector<UserCsvRecord> records;

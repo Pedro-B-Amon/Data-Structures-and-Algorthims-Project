@@ -1,16 +1,12 @@
 #include "graph.hpp"
 
 Graph::Graph() {}
-Graph::Graph(std::map<uint64_t, User> user_map) : user_map(user_map) {}
+Graph::Graph(std::unordered_map<uint64_t, User> user_map) : user_map(user_map) {}
 Graph::~Graph() {}
 
-void Graph::add_user(User user) {
-    user_map[user.id] = user;
-}
+void Graph::add_user(User user) { user_map[user.id] = user; }
 
-void Graph::delete_user(uint64_t id) {
-    user_map.erase(id);
-}
+void Graph::delete_user(uint64_t id) { user_map.erase(id); }
 
 bool Graph::search_by_attribute() {
     // Implementation for searching by attribute
@@ -21,4 +17,3 @@ bool Graph::search_by_mutual_friends() {
     // Implementation for searching by mutual friends
     return false; // Placeholder return value
 }
-
