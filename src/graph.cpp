@@ -25,6 +25,27 @@ void Graph::delete_user(uint64_t id) {
     user_map.erase(id); 
 }
 
+void Graph::add_friend(uint64_t user_id, uint64_t friend_id){
+
+    auto user_iterator = user_map.find(user_id);
+    auto friend_iterator = user_map.find(friend_id);
+
+    if(user_id == friend_id){
+        std::cout << "You can not add yourself as a friend." << std::endl;
+        return;
+    }
+
+    if (user_iterator == user_map.end() || friend_iterator == user_map.end()) {
+        std::cout << "User with ID " << user_id << " or " << friend_id << " does not exist." << std::endl;
+        return;
+    }
+
+    // Add each other as friends
+    user_iterator->second.friends_set.insert(friend_id);
+    friend_iterator->second.friends_set.insert(user_id);
+
+}
+
 
 bool Graph::search_by_attribute() {
     // Implementation for searching by attribute

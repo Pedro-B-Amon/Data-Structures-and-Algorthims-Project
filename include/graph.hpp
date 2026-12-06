@@ -16,6 +16,7 @@ class Graph {
 
     void delete_user(uint64_t id);
     void add_user(User user);
+    void add_friend(uint64_t user_id, uint64_t friend_id);
 
     bool search_by_attribute();
     bool search_by_mutual_friends();
