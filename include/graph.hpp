@@ -2,6 +2,7 @@
 #define GRAPH
 #include "user.hpp"
 #include <unordered_map>
+#include <vector>
 
 struct Friend_Mutual {
     uint64_t user_id;
