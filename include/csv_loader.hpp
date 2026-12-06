@@ -12,4 +12,4 @@ struct UserCsvRecord {
 
 // Reads a CSV with header columns: id,attributes
 // Splits pipe-separated attributes (e.g., "cpp|graphs|fpga")
-std::vector<UserCsvRecord> load_users_csv(const std::string& csv_path);
+std::vector<UserCsvRecord> load_users_csv(const std::string &csv_path);

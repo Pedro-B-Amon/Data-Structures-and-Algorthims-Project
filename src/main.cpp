@@ -3,11 +3,10 @@
 #include <vector>
 #include "csv_loader.hpp"
 #include "graph.hpp"
-
    //Populate a Graph object from CSV user records.
 
    //Precondition:  records contains parsed CSV rows; graph is initialized.
-   //Postcondition: Each record with a non-empty id is converted into a User
+   //Postcondition: Each record with a non-zero id is converted into a User
     //and added to graph via add_user().
 void populateGraphFromCsv (Graph & graph, const std::vector<UserCsvRecord> & records) 
 {
