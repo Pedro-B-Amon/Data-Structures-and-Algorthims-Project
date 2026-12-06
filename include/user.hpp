@@ -1,3 +1,6 @@
+#ifndef USER_HPP
+#define USER_HPP
+
 #include <cstdint>
 #include <iostream>
 #include <string>
@@ -9,7 +12,7 @@
 struct User {
     uint64_t
         id; // user ID used for indetification of the user in the graph class
-
+    std::string username;                     // User Details
     std::unordered_set<uint64_t> friends_set; // Set of Friend Ids
     std::vector<std::string>
         attributes; // vector of attributes associated with the user
@@ -17,7 +20,9 @@ struct User {
 
 inline std::ostream &operator<<(std::ostream &os, const User &user) {
     os << "User ID: " << user.id << std::endl;
+    os << "Username: " << user.username << std::endl;
     os << "Attributes: ";
+    
     for (const auto &attribute : user.attributes) {
         os << attribute << " ";
     }
@@ -29,3 +34,4 @@ inline std::ostream &operator<<(std::ostream &os, const User &user) {
     return os;
 };
 
+#endif // USER_HPP

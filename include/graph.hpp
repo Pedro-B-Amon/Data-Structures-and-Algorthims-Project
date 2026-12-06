@@ -3,6 +3,11 @@
 #include "user.hpp"
 #include <unordered_map>
 
+struct Friend_Mutual {
+    uint64_t user_id;
+    uint64_t friend_count; 
+};
+
 class Graph {
 
   private:
@@ -18,8 +23,7 @@ class Graph {
     void add_user(User user);
     void add_friend(uint64_t user_id, uint64_t friend_id);
 
-    bool search_by_attribute();
-    bool search_by_mutual_friends();
+    std::vector<Friend_Mutual> search_by_mutual_friends(uint64_t user_id);
 };
 
-#endif
+#endif // GRAPH_HPP

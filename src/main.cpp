@@ -32,10 +32,12 @@ int main(int argc, char *argv[]){
     // Create some users
     User user1;
     user1.id = 1;
+    user1.username = "User1";
     user1.attributes = {"attribute1", "attribute2"};
 
     User user2;
     user2.id = 2;
+    user2.username = "User2";
     user2.attributes = {"attribute3", "attribute4"};
 
     // Add users to the graph

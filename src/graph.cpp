@@ -46,13 +46,15 @@ void Graph::add_friend(uint64_t user_id, uint64_t friend_id){
 
 }
 
+std::vector<Friend_Mutual> Graph::search_by_mutual_friends(uint64_t user_id) {
+    auto user_it = user_map.find(user_id);
+    
+    if (user_it == user_map.end()) {
+        std::cout << "User " << user_it->second.username <<  " with ID " << user_id << " does not exist." << std::endl;
+        return {};
+    }
+    
 
-bool Graph::search_by_attribute() {
-    // Implementation for searching by attribute
-    return false; // Placeholder return value
-}
-
-bool Graph::search_by_mutual_friends() {
     // Implementation for searching by mutual friends
-    return false; // Placeholder return value
+    return {}; // Placeholder return value
 }
