@@ -1,1 +1,0 @@
-/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/DSA_Proj.dir/link.d CMakeFiles/DSA_Proj.dir/source/console_tester.cpp.o -o DSA_Proj  libDSA_Proj_lib.a

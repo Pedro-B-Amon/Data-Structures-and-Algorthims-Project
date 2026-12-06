@@ -1,2 +1,0 @@
-/usr/bin/ar qc libDSA_Proj_lib.a CMakeFiles/DSA_Proj_lib.dir/source/graph.cpp.o
-/usr/bin/ranlib libDSA_Proj_lib.a
