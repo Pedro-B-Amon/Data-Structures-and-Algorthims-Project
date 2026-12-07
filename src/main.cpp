@@ -8,6 +8,7 @@
 #include <unordered_set>
 #include <unordered_map>
 #include <sstream>
+#include <unistd.h>
 
 
 // Maps each user ID to a set containing the IDs of their friends.
@@ -39,6 +40,13 @@ void addFriendship(Graph& graph, FriendMap& friendships, uint64_t userId, uint64
 }
 
 
+void clearConsole() {
+    if (isatty(STDOUT_FILENO)) {
+        std::cout << "\x1b[2J\x1b[H";
+    }
+}
+
+
 void printUserProfile(const User& user) {
     std::cout << "Username: " << user.username << " | User ID: " << user.id << '\n';
     std::cout << "----------------------------------------\n";
@@ -54,6 +62,7 @@ void printUserProfile(const User& user) {
 
 bool userView(Graph& graph, const User& user, const std::unordered_set<uint64_t>& userIds, FriendMap& friendships)
 {
+    clearConsole();
     const uint64_t userId = user.id;
     // Continue showing the user menu until the user switches
     // back to the admin view or exits the program.
@@ -150,6 +159,7 @@ bool userView(Graph& graph, const User& user, const std::unordered_set<uint64_t>
 
 
 void adminView(Graph& graph, bool demoMode) {
+    clearConsole();
 
     std::unordered_set<uint64_t> userIds;
     uint64_t userCount = 0;
@@ -211,6 +221,7 @@ void adminView(Graph& graph, bool demoMode) {
 
             friendships[user.id];
 
+            clearConsole();
             std::cout << "User added successfully.\n";
         }
 
@@ -241,6 +252,7 @@ void adminView(Graph& graph, bool demoMode) {
                 pair.second.erase(userId);
             }
 
+            clearConsole();
             std::cout << "User deleted successfully.\n";
         }
 
@@ -256,8 +268,11 @@ void adminView(Graph& graph, bool demoMode) {
             const User* user = graph.find_user(userId);
             if (!user) {
                 std::cout << "That user does not exist.\n";
-            } else if (!userView(graph, *user, userIds, friendships)) {
-                return;
+            } else {
+                if (!userView(graph, *user, userIds, friendships)) {
+                    return;
+                }
+                clearConsole();
             }
         } else if (choice == 4) {
             return;
