@@ -5,6 +5,201 @@
 #include <ctime>
 #include "csv_loader.hpp"
 #include "graph.hpp"
+#include <unordered_set>
+#include <unordered_map>
+#include <limits>
+
+
+// Maps each user ID to a set containing the IDs of their friends.
+using FriendMap = std::unordered_map<uint64_t, std::unordered_set<uint64_t>>;
+
+
+void userView( Graph& graph, uint64_t userId, const std::unordered_set<uint64_t>& userIds, FriendMap& friendships) 
+{
+    
+    int choice;
+
+    // Continue showing the user menu until the user switches
+    // back to the admin view or exits the program.
+    do {
+        std::cout << "\n--- User View ---\n";
+        std::cout << "1. Show friends\n";
+        std::cout << "2. Add friend\n";
+        std::cout << "3. Search for mutual friends\n";
+        std::cout << "4. Switch to admin view\n";
+        std::cout << "5. Exit\n";
+        std::cout << "Choice: ";
+        std::cin >> choice;
+
+        // Display the current user's friends.
+        if (choice == 1) {
+            if (friendships[userId].empty()) {
+                std::cout << "You have no friends.\n";
+            } else {
+                std::cout << "Your friends:\n";
+
+                // Print each friend ID stored for this user.
+                for (uint64_t friendId : friendships[userId]) {
+                    std::cout << "User ID: " << friendId << '\n';
+                }
+            }
+        }
+
+        // Add another existing user as a friend.
+        else if (choice == 2) {
+            uint64_t friendId;
+
+            std::cout << "Enter the friend's user ID: ";
+            std::cin >> friendId;
+
+            // Make sure the requested user exists.
+            if (userIds.find(friendId) == userIds.end()) {
+                std::cout << "That user does not exist.\n";
+            }
+
+            // Prevent a user from adding themselves.
+            else if (friendId == userId) {
+                std::cout << "You cannot add yourself as a friend.\n";
+            }
+
+            // Prevent duplicate friendships.
+            else if (friendships[userId].count(friendId)) {
+                std::cout << "That user is already your friend.\n";
+            }
+
+            else {
+                // Add the friendship to the Graph object.
+                graph.add_friend(userId, friendId);
+
+                // Store the friendship in both directions because friendships are mutual.
+                friendships[userId].insert(friendId);
+                friendships[friendId].insert(userId);
+
+                std::cout << "Friend added successfully.\n";
+            }
+        }
+
+        // Search for users who share mutual friends with this user.
+        else if (choice == 3) {
+            std::vector<Friend_Mutual> results =
+                graph.search_by_mutual_friends(userId);
+
+            if (results.empty()) {
+                std::cout << "No mutual friends found.\n";
+            } else {
+                for (const Friend_Mutual& result : results) {
+                    std::cout << "User ID: " << result.user_id
+                              << " | Mutual friends: "
+                              << result.friend_count << '\n';
+                }
+            }
+        }
+
+    } while (choice != 4 && choice != 5);
+}
+
+
+void adminView(Graph& graph) {
+    // Stores all user IDs currently known by the program. This allows main.cpp to prevent duplicate IDs.
+    std::unordered_set<uint64_t> userIds;
+
+    // Stores friendships so that the user view can display them.
+    FriendMap friendships;
+
+    int choice;
+
+    // Continue showing the admin menu until the administrator exits.
+    do {
+        std::cout << "\n--- Admin View ---\n";
+        std::cout << "1. Add user\n";
+        std::cout << "2. Delete user\n";
+        std::cout << "3. Switch to user view\n";
+        std::cout << "4. Exit\n";
+        std::cout << "Choice: ";
+        std::cin >> choice;
+
+        // Add a new user.
+        if (choice == 1) {
+            User user{};
+
+            std::cout << "Enter user ID: ";
+            std::cin >> user.id;
+
+            // Prevent two users from having the same ID.
+            if (userIds.count(user.id)) {
+                std::cout << "A user with that ID already exists.\n";
+                continue;
+            }
+
+            // Clear the leftover newline before using getline().
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(), '\n'
+            );
+
+            std::cout << "Enter username: ";
+            std::getline(std::cin, user.username);
+
+            // Add the user to the Graph object.
+            graph.add_user(user);
+
+            // Record the ID locally so duplicate IDs can be detected.
+            userIds.insert(user.id);
+
+            // Create an empty friendship set for the new user.
+            friendships[user.id];
+
+            std::cout << "User added successfully.\n";
+        }
+
+        // Delete an existing user.
+        else if (choice == 2) {
+            uint64_t userId;
+
+            std::cout << "Enter user ID to delete: ";
+            std::cin >> userId;
+
+            // Make sure the user exists before deleting.
+            if (!userIds.count(userId)) {
+                std::cout << "That user does not exist.\n";
+                continue;
+            }
+
+            // Remove the user from the Graph object.
+            graph.delete_user(userId);
+
+            // Remove the user from the locally tracked ID list.
+            userIds.erase(userId);
+
+            // Remove the user's own friendship list.
+            friendships.erase(userId);
+
+            // Remove this user from every other user's friendship list.
+            for (auto& pair : friendships) {
+                pair.second.erase(userId);
+            }
+
+            std::cout << "User deleted successfully.\n";
+        }
+
+        // Switch from admin view to a selected user's view.
+        else if (choice == 3) {
+            uint64_t userId;
+
+            std::cout << "Enter the user ID to view: ";
+            std::cin >> userId;
+
+            // Only allow access to users that currently exist.
+            if (!userIds.count(userId)) {
+                std::cout << "That user does not exist.\n";
+            } else {
+                userView(graph, userId, userIds, friendships);
+            }
+        }
+
+    } while (choice != 4);
+}
+
+
    //Populate a Graph object from CSV user records.
 
    //Precondition:  records contains parsed CSV rows; graph is initialized.
@@ -29,6 +224,9 @@ void populateGraphFromCsv (Graph & graph, const std::vector<UserCsvRecord> & rec
             }
     }
 }
+
+
+
 
 //run automatic CSV mode with randomized graph operations and timing
 
@@ -116,52 +314,13 @@ void runAutomaticCsvMode(Graph & graph, const std::string & csvPath)
     std::cout << "-------------------------------------" << std::endl;
 }
 
-int main(int argc, char *argv[])
+int main()
 {
-    // BASIC GRAPH TESTING TO ENSURE BASIC DATA STRUCURES WORK.
-    // Create a graph object
+    // Create the graph data structure.
     Graph graph;
 
-    // Create some users
-    User user1;
-    user1.id = 1;
-    user1.username = "User1";
-    user1.attributes = {"attribute1", "attribute2"};
+    // The program begins in admin view.
+    adminView(graph);
 
-    User user2;
-    user2.id = 2;
-    user2.username = "User2";
-    user2.attributes = {"attribute3", "attribute4"};
-
-    // Add users to the graph
-    graph.add_user(user1);
-    graph.add_user(user2);
-
-    // Display the users in the graph
-    std::cout << "Users in the graph:" << std::endl;
-    std::cout << user1 << std::endl;
-    std::cout << user2 << std::endl;
-
-    // Delete a user from the graph
-    graph.delete_user(1);
-
-    // Display the remaining users in the graph
-    std::cout << "Remaining users in the graph after deletion:" << std::endl;
-    std::cout << user2 << std::endl;
-    
-    // Optional CSV loading check when a file path is passed on the command line
-    if (argc > 2 && std::string(argv[1]) == "--auto") 
-    {
-        std::string csvPath = argv[2];
-        std::cout << "\nRunning Automatic CSV Mode with file: " << csvPath << std::endl;
-        runAutomaticCsvMode(graph, csvPath);
-    } 
-    else if (argc > 1)
-    {
-        std::string csvPath = argv[1];
-        std::cout << "\nLoading users from CSV file: " << csvPath << std::endl;
-        const std::vector<UserCsvRecord> records = load_users_csv(csvPath);
-        populateGraphFromCsv(graph, records);
-    }
     return 0;
 }
