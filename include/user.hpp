@@ -22,7 +22,7 @@ inline std::ostream &operator<<(std::ostream &os, const User &user) {
     os << "User ID: " << user.id << std::endl;
     os << "Username: " << user.username << std::endl;
     os << "Attributes: ";
-    
+
     for (const auto &attribute : user.attributes) {
         os << attribute << " ";
     }

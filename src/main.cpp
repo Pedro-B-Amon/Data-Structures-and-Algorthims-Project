@@ -1,22 +1,20 @@
-#include <iostream>
-#include <string>
-#include <vector>
-#include <cstdlib>
-#include <ctime>
 #include "csv_loader.hpp"
 #include "graph.hpp"
-#include <unordered_set>
-#include <unordered_map>
-#include <sstream>
-#include <unistd.h>
 
+#include <cstdlib>
+#include <ctime>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unistd.h>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
 
 // Maps each user ID to a set containing the IDs of their friends.
 using FriendMap = std::unordered_map<uint64_t, std::unordered_set<uint64_t>>;
 
-
-template <typename Integer>
-bool readInteger(Integer& value) {
+template <typename Integer> bool readInteger(Integer &value) {
     std::string line;
     if (!std::getline(std::cin, line)) {
         return false;
@@ -32,13 +30,12 @@ bool readInteger(Integer& value) {
     return false;
 }
 
-
-void addFriendship(Graph& graph, FriendMap& friendships, uint64_t userId, uint64_t friendId) {
+void addFriendship(Graph &graph, FriendMap &friendships, uint64_t userId,
+                   uint64_t friendId) {
     graph.add_friend(userId, friendId);
     friendships[userId].insert(friendId);
     friendships[friendId].insert(userId);
 }
-
 
 void clearConsole() {
     if (isatty(STDOUT_FILENO)) {
@@ -46,22 +43,22 @@ void clearConsole() {
     }
 }
 
-
-void printUserProfile(const User& user) {
-    std::cout << "Username: " << user.username << " | User ID: " << user.id << '\n';
+void printUserProfile(const User &user) {
+    std::cout << "Username: " << user.username << " | User ID: " << user.id
+              << '\n';
     std::cout << "----------------------------------------\n";
     std::cout << "Interests:\n";
     if (user.attributes.empty()) {
         std::cout << "-None listed\n";
     }
-    for (const std::string& interest : user.attributes) {
+    for (const std::string &interest : user.attributes) {
         std::cout << '-' << interest << '\n';
     }
 }
 
-
-bool userView(Graph& graph, const User& user, const std::unordered_set<uint64_t>& userIds, FriendMap& friendships)
-{
+bool userView(Graph &graph, const User &user,
+              const std::unordered_set<uint64_t> &userIds,
+              FriendMap &friendships) {
     clearConsole();
     const uint64_t userId = user.id;
     // Continue showing the user menu until the user switches
@@ -89,7 +86,7 @@ bool userView(Graph& graph, const User& user, const std::unordered_set<uint64_t>
                 std::cout << "Your friends:\n";
 
                 for (uint64_t friendId : friendships[userId]) {
-                    const User* friendUser = graph.find_user(friendId);
+                    const User *friendUser = graph.find_user(friendId);
                     if (friendUser) {
                         std::cout << "Username: " << friendUser->username
                                   << " | User ID: " << friendId << '\n';
@@ -137,12 +134,13 @@ bool userView(Graph& graph, const User& user, const std::unordered_set<uint64_t>
             if (results.empty()) {
                 std::cout << "No mutual friends found.\n";
             } else {
-                for (const Friend_Mutual& result : results) {
-                    const User* match = graph.find_user(result.user_id);
+                for (const Friend_Mutual &result : results) {
+                    const User *match = graph.find_user(result.user_id);
                     if (match) {
                         std::cout << '\n';
                         printUserProfile(*match);
-                        std::cout << "Mutual friends: " << result.friend_count << '\n';
+                        std::cout << "Mutual friends: " << result.friend_count
+                                  << '\n';
                     }
                 }
             }
@@ -157,8 +155,7 @@ bool userView(Graph& graph, const User& user, const std::unordered_set<uint64_t>
     return false;
 }
 
-
-void adminView(Graph& graph, bool demoMode) {
+void adminView(Graph &graph, bool demoMode) {
     clearConsole();
 
     std::unordered_set<uint64_t> userIds;
@@ -176,7 +173,7 @@ void adminView(Graph& graph, bool demoMode) {
         };
 
         std::cout << "Demo mode users:\n";
-        for (const User& user : demoUsers) {
+        for (const User &user : demoUsers) {
             graph.add_user(user);
             userIds.insert(user.id);
             ++userCount;
@@ -248,7 +245,7 @@ void adminView(Graph& graph, bool demoMode) {
             friendships.erase(userId);
 
             // Remove this user from every other user's friendship list.
-            for (auto& pair : friendships) {
+            for (auto &pair : friendships) {
                 pair.second.erase(userId);
             }
 
@@ -265,7 +262,7 @@ void adminView(Graph& graph, bool demoMode) {
                 continue;
             }
 
-            const User* user = graph.find_user(userId);
+            const User *user = graph.find_user(userId);
             if (!user) {
                 std::cout << "That user does not exist.\n";
             } else {
@@ -282,39 +279,32 @@ void adminView(Graph& graph, bool demoMode) {
     }
 }
 
+// Populate a Graph object from CSV user records.
 
-   //Populate a Graph object from CSV user records.
-
-   //Precondition:  records contains parsed CSV rows; graph is initialized.
-   //Postcondition: Each record with a non-zero id is converted into a User
-    //and added to graph via add_user().
-void populateGraphFromCsv (Graph & graph, const std::vector<UserCsvRecord> & records, bool printUsers = true) 
-{
-    for (size_t i = 0; i < records.size(); ++i) 
-    {
-        if (records[i].id == 0) 
-        {
+// Precondition:  records contains parsed CSV rows; graph is initialized.
+// Postcondition: Each record with a non-zero id is converted into a User
+// and added to graph via add_user().
+void populateGraphFromCsv(Graph &graph,
+                          const std::vector<UserCsvRecord> &records,
+                          bool printUsers = true) {
+    for (size_t i = 0; i < records.size(); ++i) {
+        if (records[i].id == 0) {
             continue;
         }
-            User user;
-            user.id = records[i].id;
-            user.username = "User_" + std::to_string(records[i].id);
-            user.attributes = records[i].attributes;
-            graph.add_user(user);
-            if (printUsers) 
-            {
-                std::cout << user << std::endl;
-            }
+        User user;
+        user.id = records[i].id;
+        user.username = "User_" + std::to_string(records[i].id);
+        user.attributes = records[i].attributes;
+        graph.add_user(user);
+        if (printUsers) {
+            std::cout << user << std::endl;
+        }
     }
 }
 
+// run automatic CSV mode with randomized graph operations and timing
 
-
-
-//run automatic CSV mode with randomized graph operations and timing
-
-void runAutomaticCsvMode(Graph & graph, const std::string & csvPath)
-{
+void runAutomaticCsvMode(Graph &graph, const std::string &csvPath) {
     const unsigned int RANDOM_SEED = 42;
     const int FRIEND_OPS_MULTIPLIER = 2;
 
@@ -330,75 +320,76 @@ void runAutomaticCsvMode(Graph & graph, const std::string & csvPath)
     endTime = clock();
     double graphPopulateMs = 1000.0 * (endTime - startTime) / CLOCKS_PER_SEC;
 
-    //collect user IDs for random operations
+    // collect user IDs for random operations
     std::vector<uint64_t> ids;
-    for (size_t i = 0; i < records.size(); i++) 
-    {
-        if (records[i].id != 0) 
-        {
+    for (size_t i = 0; i < records.size(); i++) {
+        if (records[i].id != 0) {
             ids.push_back(records[i].id);
         }
     }
-    if (ids.size() < 2)
-    {
-    std::cout << "Need at least 2 valid users for Automatic CSV Mode. Exiting." << std::endl;
-    return;
+    if (ids.size() < 2) {
+        std::cout
+            << "Need at least 2 valid users for Automatic CSV Mode. Exiting."
+            << std::endl;
+        return;
     }
     std::srand(RANDOM_SEED);
 
     // Time random friend operations
     int friendOps = static_cast<int>(ids.size()) * FRIEND_OPS_MULTIPLIER;
     startTime = clock();
-    for (int i = 0; i < friendOps; i++)
-    {
+    for (int i = 0; i < friendOps; i++) {
         uint64_t id1 = ids[std::rand() % ids.size()];
         uint64_t id2 = ids[std::rand() % ids.size()];
-        if (id1 != id2) 
-        {
+        if (id1 != id2) {
             graph.add_friend(id1, id2);
         }
     }
     endTime = clock();
     double addFriendMs = 1000.0 * (endTime - startTime) / CLOCKS_PER_SEC;
 
-    //Time randomized searches
+    // Time randomized searches
     int searchOps = static_cast<int>(ids.size());
     size_t totalMatches = 0;
     startTime = clock();
-    for (int i = 0; i < searchOps; i++)
-    {
+    for (int i = 0; i < searchOps; i++) {
         uint64_t targetId = ids[std::rand() % ids.size()];
-        std::vector<Friend_Mutual> results = graph.search_by_mutual_friends(targetId);
+        std::vector<Friend_Mutual> results =
+            graph.search_by_mutual_friends(targetId);
         totalMatches += results.size();
     }
     endTime = clock();
     double searchMs = 1000.0 * (endTime - startTime) / CLOCKS_PER_SEC;
 
-    //time random deletions
+    // time random deletions
     int deleteOps = static_cast<int>(ids.size()) / 2;
     startTime = clock();
-    for (int i = 0; i < deleteOps; i++)
-    {
+    for (int i = 0; i < deleteOps; i++) {
         uint64_t targetId = ids[std::rand() % ids.size()];
         graph.delete_user(targetId);
     }
     endTime = clock();
     double deleteMs = 1000.0 * (endTime - startTime) / CLOCKS_PER_SEC;
 
-    //display performance metrics
+    // display performance metrics
 
     std::cout << "\n-- Automatic CSV Mode Performance --" << std::endl;
     std::cout << "Valid Users Loaded:      " << ids.size() << std::endl;
-    std::cout << "CSV load time:             " << csvLoadMs << " ms" << std::endl;
-    std::cout << "add_user (populate graph) time: " << graphPopulateMs << " ms" << std::endl;
-    std::cout << "add_friend (" << friendOps << " ops) time: " << addFriendMs << " ms" << std::endl;
-    std::cout << "search_by_mutual_friends (" << searchOps << " ops) time: " << searchMs << " ms (matches: " << totalMatches << ")" << std::endl;
-    std::cout << "delete_user (" << deleteOps << " ops) time: " << deleteMs << " ms" << std::endl;
+    std::cout << "CSV load time:             " << csvLoadMs << " ms"
+              << std::endl;
+    std::cout << "add_user (populate graph) time: " << graphPopulateMs << " ms"
+              << std::endl;
+    std::cout << "add_friend (" << friendOps << " ops) time: " << addFriendMs
+              << " ms" << std::endl;
+    std::cout << "search_by_mutual_friends (" << searchOps
+              << " ops) time: " << searchMs << " ms (matches: " << totalMatches
+              << ")" << std::endl;
+    std::cout << "delete_user (" << deleteOps << " ops) time: " << deleteMs
+              << " ms" << std::endl;
     std::cout << "-------------------------------------" << std::endl;
 }
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char *argv[]) {
     // Create the graph data structure.
     Graph graph;
 
