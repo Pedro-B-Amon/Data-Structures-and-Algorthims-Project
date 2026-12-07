@@ -7,29 +7,70 @@
 #include "graph.hpp"
 #include <unordered_set>
 #include <unordered_map>
-#include <limits>
+#include <sstream>
 
 
 // Maps each user ID to a set containing the IDs of their friends.
 using FriendMap = std::unordered_map<uint64_t, std::unordered_set<uint64_t>>;
 
 
-void userView( Graph& graph, uint64_t userId, const std::unordered_set<uint64_t>& userIds, FriendMap& friendships) 
-{
-    
-    int choice;
+template <typename Integer>
+bool readInteger(Integer& value) {
+    std::string line;
+    if (!std::getline(std::cin, line)) {
+        return false;
+    }
 
+    std::istringstream input(line);
+    input >> std::ws;
+    if (input.peek() != '-' && input >> value && (input >> std::ws).eof()) {
+        return true;
+    }
+
+    std::cout << "Please enter a valid non-negative integer.\n";
+    return false;
+}
+
+
+void addFriendship(Graph& graph, FriendMap& friendships, uint64_t userId, uint64_t friendId) {
+    graph.add_friend(userId, friendId);
+    friendships[userId].insert(friendId);
+    friendships[friendId].insert(userId);
+}
+
+
+void printUserProfile(const User& user) {
+    std::cout << "Username: " << user.username << " | User ID: " << user.id << '\n';
+    std::cout << "----------------------------------------\n";
+    std::cout << "Interests:\n";
+    if (user.attributes.empty()) {
+        std::cout << "-None listed\n";
+    }
+    for (const std::string& interest : user.attributes) {
+        std::cout << '-' << interest << '\n';
+    }
+}
+
+
+bool userView(Graph& graph, const User& user, const std::unordered_set<uint64_t>& userIds, FriendMap& friendships)
+{
+    const uint64_t userId = user.id;
     // Continue showing the user menu until the user switches
     // back to the admin view or exits the program.
-    do {
-        std::cout << "\n--- User View ---\n";
+    while (std::cin) {
+        std::cout << '\n';
+        printUserProfile(user);
+        std::cout << '\n';
         std::cout << "1. Show friends\n";
         std::cout << "2. Add friend\n";
         std::cout << "3. Search for mutual friends\n";
         std::cout << "4. Switch to admin view\n";
         std::cout << "5. Exit\n";
         std::cout << "Choice: ";
-        std::cin >> choice;
+        int choice;
+        if (!readInteger(choice)) {
+            continue;
+        }
 
         // Display the current user's friends.
         if (choice == 1) {
@@ -38,9 +79,12 @@ void userView( Graph& graph, uint64_t userId, const std::unordered_set<uint64_t>
             } else {
                 std::cout << "Your friends:\n";
 
-                // Print each friend ID stored for this user.
                 for (uint64_t friendId : friendships[userId]) {
-                    std::cout << "User ID: " << friendId << '\n';
+                    const User* friendUser = graph.find_user(friendId);
+                    if (friendUser) {
+                        std::cout << "Username: " << friendUser->username
+                                  << " | User ID: " << friendId << '\n';
+                    }
                 }
             }
         }
@@ -50,7 +94,9 @@ void userView( Graph& graph, uint64_t userId, const std::unordered_set<uint64_t>
             uint64_t friendId;
 
             std::cout << "Enter the friend's user ID: ";
-            std::cin >> friendId;
+            if (!readInteger(friendId)) {
+                continue;
+            }
 
             // Make sure the requested user exists.
             if (userIds.find(friendId) == userIds.end()) {
@@ -68,12 +114,7 @@ void userView( Graph& graph, uint64_t userId, const std::unordered_set<uint64_t>
             }
 
             else {
-                // Add the friendship to the Graph object.
-                graph.add_friend(userId, friendId);
-
-                // Store the friendship in both directions because friendships are mutual.
-                friendships[userId].insert(friendId);
-                friendships[friendId].insert(userId);
+                addFriendship(graph, friendships, userId, friendId);
 
                 std::cout << "Friend added successfully.\n";
             }
@@ -88,75 +129,99 @@ void userView( Graph& graph, uint64_t userId, const std::unordered_set<uint64_t>
                 std::cout << "No mutual friends found.\n";
             } else {
                 for (const Friend_Mutual& result : results) {
-                    std::cout << "User ID: " << result.user_id
-                              << " | Mutual friends: "
-                              << result.friend_count << '\n';
+                    const User* match = graph.find_user(result.user_id);
+                    if (match) {
+                        std::cout << '\n';
+                        printUserProfile(*match);
+                        std::cout << "Mutual friends: " << result.friend_count << '\n';
+                    }
                 }
             }
+        } else if (choice == 4) {
+            return true;
+        } else if (choice == 5) {
+            break;
+        } else {
+            std::cout << "Choose an option from 1 to 5.\n";
         }
-
-    } while (choice != 4 && choice != 5);
+    }
+    return false;
 }
 
 
-void adminView(Graph& graph) {
-    // Stores all user IDs currently known by the program. This allows main.cpp to prevent duplicate IDs.
-    std::unordered_set<uint64_t> userIds;
+void adminView(Graph& graph, bool demoMode) {
 
-    // Stores friendships so that the user view can display them.
+    std::unordered_set<uint64_t> userIds;
+    uint64_t userCount = 0;
+
     FriendMap friendships;
 
-    int choice;
+    if (demoMode) {
+        const User demoUsers[] = {
+            {1, "Pedro", {}, {"Formula One", "Weight Training"}},
+            {2, "Tirth", {}, {"Photography", "Birding", "Reading"}},
+            {3, "Noah", {}, {"Basketball"}},
+            {4, "Alec", {}, {"Hiking", "Cooking"}},
+            {5, "Valerio", {}, {"Reading", "Data Structures and Algorithms"}},
+        };
 
-    // Continue showing the admin menu until the administrator exits.
-    do {
+        std::cout << "Demo mode users:\n";
+        for (const User& user : demoUsers) {
+            graph.add_user(user);
+            userIds.insert(user.id);
+            ++userCount;
+
+            std::cout << user.id << ". " << user.username << '\n';
+        }
+
+        addFriendship(graph, friendships, 1, 2);
+        addFriendship(graph, friendships, 1, 3);
+        addFriendship(graph, friendships, 2, 4);
+        addFriendship(graph, friendships, 3, 4);
+        addFriendship(graph, friendships, 4, 5);
+    }
+
+    // Console Admin View
+    while (std::cin) {
         std::cout << "\n--- Admin View ---\n";
         std::cout << "1. Add user\n";
         std::cout << "2. Delete user\n";
         std::cout << "3. Switch to user view\n";
         std::cout << "4. Exit\n";
         std::cout << "Choice: ";
-        std::cin >> choice;
+        int choice;
+        if (!readInteger(choice)) {
+            continue;
+        }
 
         // Add a new user.
         if (choice == 1) {
+
             User user{};
 
-            std::cout << "Enter user ID: ";
-            std::cin >> user.id;
-
-            // Prevent two users from having the same ID.
-            if (userIds.count(user.id)) {
-                std::cout << "A user with that ID already exists.\n";
-                continue;
+            std::cout << "Enter username: ";
+            if (!std::getline(std::cin, user.username)) {
+                return;
             }
 
-            // Clear the leftover newline before using getline().
-            std::cin.ignore(
-                std::numeric_limits<std::streamsize>::max(), '\n'
-            );
-
-            std::cout << "Enter username: ";
-            std::getline(std::cin, user.username);
-
-            // Add the user to the Graph object.
+            user.id = ++userCount;
             graph.add_user(user);
 
-            // Record the ID locally so duplicate IDs can be detected.
             userIds.insert(user.id);
 
-            // Create an empty friendship set for the new user.
             friendships[user.id];
 
             std::cout << "User added successfully.\n";
         }
 
-        // Delete an existing user.
+        // Delete user.
         else if (choice == 2) {
             uint64_t userId;
 
             std::cout << "Enter user ID to delete: ";
-            std::cin >> userId;
+            if (!readInteger(userId)) {
+                continue;
+            }
 
             // Make sure the user exists before deleting.
             if (!userIds.count(userId)) {
@@ -164,13 +229,11 @@ void adminView(Graph& graph) {
                 continue;
             }
 
-            // Remove the user from the Graph object.
+            // Remove the user from larger structures
             graph.delete_user(userId);
 
-            // Remove the user from the locally tracked ID list.
             userIds.erase(userId);
 
-            // Remove the user's own friendship list.
             friendships.erase(userId);
 
             // Remove this user from every other user's friendship list.
@@ -186,17 +249,22 @@ void adminView(Graph& graph) {
             uint64_t userId;
 
             std::cout << "Enter the user ID to view: ";
-            std::cin >> userId;
-
-            // Only allow access to users that currently exist.
-            if (!userIds.count(userId)) {
-                std::cout << "That user does not exist.\n";
-            } else {
-                userView(graph, userId, userIds, friendships);
+            if (!readInteger(userId)) {
+                continue;
             }
-        }
 
-    } while (choice != 4);
+            const User* user = graph.find_user(userId);
+            if (!user) {
+                std::cout << "That user does not exist.\n";
+            } else if (!userView(graph, *user, userIds, friendships)) {
+                return;
+            }
+        } else if (choice == 4) {
+            return;
+        } else {
+            std::cout << "Choose an option from 1 to 4.\n";
+        }
+    }
 }
 
 
@@ -314,13 +382,14 @@ void runAutomaticCsvMode(Graph & graph, const std::string & csvPath)
     std::cout << "-------------------------------------" << std::endl;
 }
 
-int main()
+int main(int argc, char* argv[])
 {
     // Create the graph data structure.
     Graph graph;
 
     // The program begins in admin view.
-    adminView(graph);
+    const bool demoMode = argc > 1 && std::string(argv[1]) == "-D";
+    adminView(graph, demoMode);
 
     return 0;
 }

@@ -6,6 +6,11 @@ Graph::~Graph() {}
 
 void Graph::add_user(User user) { user_map[user.id] = user; }
 
+const User* Graph::find_user(uint64_t id) const {
+    const auto user = user_map.find(id);
+    return user == user_map.end() ? nullptr : &user->second;
+}
+
 void Graph::delete_user(uint64_t id) { 
     
     auto user_iterator = user_map.find(id);
